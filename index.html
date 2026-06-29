@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funtzioak Ikasten - Zuzena eta Parabola</title>
+    <style>
+        :root {
+            --blue-light: #4A90E2;
+            --blue-medium: #357ABD;
+            --blue-dark: #1F4E79;
+            --green: #2ECC71;
+            --red: #E74C3C;
+            --gray-bg: #F5F7FA;
+            --text-color: #2C3E50;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--gray-bg);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--blue-dark);
+        }
+
+        .author-tag {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--blue-medium);
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .main-panel {
+            flex: 2;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 520px;
+            position: relative;
+        }
+
+        .sidebar {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .sidebar h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--blue-dark);
+            border-bottom: 2px solid var(--gray-bg);
+            padding-bottom: 5px;
+        }
+
+        /* Screens */
+        .screen {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .instructions {
+            margin-bottom: 30px;
+            line-height: 1.6;
+            max-width: 600px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, background-color 0.2s;
+            margin: 10px;
+            width: 80%;
+            max-width: 300px;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+        .btn-light { background-color: var(--blue-light); }
+        .btn-light:hover { background-color: #357ABD; }
+        .btn-medium { background-color: var(--blue-medium); }
+        .btn-medium:hover { background-color: #285A88; }
+        .btn-dark { background-color: var(--blue-dark); }
+        .btn-dark:hover { background-color: #12304D; }
+        
+        .btn-green { background-color: var(--green); width: auto; }
+        .btn-red { background-color: var(--red); width: auto; }
+
+        #timer-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--red);
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        /* Graphics Area */
+        .graph-container {
+            margin: 15px 0;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 5px;
+        }
+
+        /* Flashcard */
+        .flashcard-container {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 550px;
+            height: 340px;
+            margin-bottom: 20px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+
+        .flashcard.flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border: 2px solid #E2E8F0;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            background: #FFF;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background-color: #F8FAFC;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        /* Choice Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            max-width: 600px;
+            margin-top: 15px;
+        }
+
+        .option-btn {
+            padding: 12px;
+            background: white;
+            border: 2px solid #E2E8F0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--blue-medium);
+            background: #F0F7FF;
+        }
+
+        .option-btn.correct {
+            background-color: var(--green) !important;
+            color: white;
+            border-color: var(--green);
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--red) !important;
+            color: white;
+            border-color: var(--red);
+        }
+
+        /* Sidebar Bars */
+        .concept-block { margin-bottom: 18px; }
+        .concept-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .progress-bar-bg {
+            background-color: #E2E8F0;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--red);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .results-summary h3 {
+            font-size: 1.8rem;
+            color: var(--blue-dark);
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .options-grid { grid-template-columns: 1fr; }
+            .flashcard-container { height: 380px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Funtzioak: Zuzena eta Parabola</h1>
+        <div class="author-tag">a.arriba@irakasleak.eus-ek eginda</div>
+    </header>
+
+    <div class="container">
+        <main class="main-panel" id="main-panel">
+            
+            <div id="timer-display">04:00</div>
+
+            <div id="screen-start" class="screen active">
+                <div class="instructions">
+                    <p><strong>Argibideak:</strong> Aukeratu joko-modu bat zuzenen eta parabolen teoria lantzeko. 
+                    Bost galdetik behin, grafikodun ariketa bat agertuko zaizu modu sorpresiboan. 
+                    Lehenengo bi moduetan, txartelari bira emango diozu erantzuna egiaztatzeko. 
+                    Hirugarren moduan, 4 aukeren artean zuzena hautatu beharko duzu denbora amaitu baino lehen.</p>
+                </div>
+                <button class="btn btn-light" onclick="startGame(1)">Mugagabea (Flashcards)</button>
+                <button class="btn btn-medium" onclick="startGame(2)">4 Minutu (Flashcards)</button>
+                <button class="btn btn-dark" onclick="startGame(3)">9 Minutu (4 Aukera)</button>
+            </div>
+
+            <div id="screen-flashcard" class="screen">
+                <div class="flashcard-container">
+                    <div class="flashcard" id="my-card">
+                        <div class="card-face card-front">
+                            <p class="question-text" id="fc-question">Galdera...</p>
+                            <div class="graph-container" id="fc-graph-front"></div>
+                            <button class="btn btn-light" style="width:auto; margin-top: 10px;" onclick="flipCard()">Bira eman</button>
+                        </div>
+                        <div class="card-face card-back">
+                            <p class="question-text" id="fc-answer">Erantzuna...</p>
+                            <div class="graph-container" id="fc-graph-back"></div>
+                            <div style="display:flex; gap:10px; margin-top:15px;">
+                                <button class="btn btn-green" onclick="handleFlashcardResult(true)">Ezinhobeto egin dut</button>
+                                <button class="btn btn-red" onclick="handleFlashcardResult(false)">Gehiago landu beharra</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-choice" class="screen">
+                <p class="question-text" id="choice-question">Galdera...</p>
+                <div class="graph-container" id="choice-graph"></div>
+                <div class="options-grid" id="options-container"></div>
+            </div>
+
+            <div id="screen-results" class="screen">
+                <div class="results-summary">
+                    <h3>Saioa Amaituta!</h3>
+                    <p id="results-text" style="margin-bottom: 20px; font-size: 1.1rem;"></p>
+                    <div id="results-bars-anchor" style="text-align:left; margin: 20px auto; max-width:400px;"></div>
+                    <button class="btn btn-dark" onclick="resetGame()">Berriro saiatu</button>
+                </div>
+            </div>
+
+        </main>
+
+        <aside class="sidebar">
+            <h2>Indartu beharreko edukinak</h2>
+            <div id="analytics-bars"></div>
+        </aside>
+    </div>
+
+    <script>
+        // --- CONCEPT DEFINITIONS ---
+        const CONCEPTS = {
+            EKUAZIOAK: "Ekuazio orokorrak eta grafikoak",
+            KOEFIZIENTEAK: "m eta n koefizienteen esanahia",
+            ZUZEN_TAULA: "Zuzenen balio-taulak",
+            ERPINA: "Parabolaren erpina (Formula)",
+            PARABOLA_TAULA: "Parabolaren adierazpena taulan"
+        };
+
+        // --- SVG GRAPHICS GENERATOR ---
+        function generateGraphSVG(type, param) {
+            let pathHtml = '';
+            if (type === 'rect') {
+                let x1 = -5, y1 = param[0]*x1 + param[1];
+                let x2 = 5, y2 = param[0]*x2 + param[1];
+                let svgX1 = 100 + x1*15, svgY1 = 100 - y1*15;
+                let svgX2 = 100 + x2*15, svgY2 = 100 - y2*15;
+                pathHtml = `<line x1="${svgX1}" y1="${svgY1}" x2="${svgX2}" y2="${svgY2}" stroke="#357ABD" stroke-width="3" />`;
+            } else if (type === 'parab') {
+                let points = [];
+                for (let x = -6; x <= 6; x += 0.2) {
+                    let y = param[0]*x*x + param[1]*x + param[2];
+                    let svgX = 100 + x*15;
+                    let svgY = 100 - y*15;
+                    if (svgX >= 0 && svgX <= 200 && svgY >= 0 && svgY <= 200) {
+                        points.push(`${svgX},${svgY}`);
+                    }
+                }
+                pathHtml = `<polyline points="${points.join(' ')}" fill="none" stroke="#E74C3C" stroke-width="3" />`;
+            }
+
+            return `
+                <svg width="140" height="140" viewBox="0 0 200 200" style="background:#fcfcfc;">
+                    <g stroke="#e2e8f0" stroke-width="1">
+                        ${Array.from({length:13}, (_,i) => `<line x1="${i*15+10}" y1="0" x2="${i*15+10}" y2="200"/>`).join('')}
+                        ${Array.from({length:13}, (_,i) => `<line x1="0" y1="${i*15+10}" x2="200" y2="${i*15+10}"/>`).join('')}
+                    </g>
+                    <line x1="0" y1="100" x2="200" y2="100" stroke="#718096" stroke-width="2"/>
+                    <line x1="100" y1="0" x2="100" y2="200" stroke="#718096" stroke-width="2"/>
+                    ${pathHtml}
+                </svg>
+            `;
+        }
+
+        // --- DIVIDED DATASET ---
+        const THEORETICAL_QUESTIONS = [
+            {
+                concept: 'EKUAZIOAK',
+                q: "Zein da zuzen baten ekuazio esplizituaren forma orokorra?",
+                a: "y = mx + n",
+                options: ["y = mx + n", "y = ax² + bx + c", "Ax + By + C = 0", "y = k/x"]
+            },
+            {
+                concept: 'KOEFIZIENTEAK',
+                q: "Zer adierazten du 'm' letrak y = mx + n zuzenaren ekuazioan?",
+                a: "Zuzenaren malda (inklinazioa)",
+                options: ["Zuzenaren malda (inklinazioa)", "Ardatzaren ebakidura", "Erpina", "X-en balioa"]
+            },
+            {
+                concept: 'KOEFIZIENTEAK',
+                q: "y = 3x - 5 ekuazioan, zein da zuzenaren ordenatua jatorrian (n)?",
+                a: "-5",
+                options: ["-5", "3", "0", "Ez dauka"]
+            },
+            {
+                concept: 'KOEFIZIENTEAK',
+                q: "Nola kalkulatzen da malda bi puntu emanda: A(0, 1) eta B(2, 5)?",
+                a: "m = (5 - 1) / (2 - 0) = 2",
+                options: ["m = 2", "m = 4", "m = 0.5", "m = -2"]
+            },
+            {
+                concept: 'ZUZEN_TAULA',
+                q: "y = -2x + 3 funtzioaren balio taulan, x = 2 denean, zein da y-ren balioa?",
+                a: "y = -1",
+                options: ["y = -1", "y = 7", "y = 1", "y = 0"]
+            },
+            {
+                concept: 'ZUZEN_TAULA',
+                q: "Zuzen bat grafikoki adierazteko, gutxienez zenbat puntu lortu behar dira balio-taulan?",
+                a: "Gutxienez 2 puntu",
+                options: ["Gutxienez 2 puntu", "Bakarra", "3 puntu", "5 puntu"]
+            },
+            {
+                concept: 'ERPINA',
+                q: "Zein da y = ax² + bx + c parabolaren erpinaren (erpina) x-koordenatua kalkulatzeko formula?",
+                a: "x = -b / (2a)",
+                options: ["x = -b / (2a)", "x = -b / a", "x = b² - 4ac", "x = m / n"]
+            },
+            {
+                concept: 'ERPINA',
+                q: "Zein da y = x² - 4x + 5 parabolaren erpinaren x koordenatua?",
+                a: "x = 2",
+                options: ["2", "-2", "4", "0"]
+            },
+            {
+                concept: 'PARABOLA_TAULA',
+                q: "Parabola bat balio-taula bidez egoki adierazteko, zein puntu jarri behar da erdian?",
+                a: "Erpina",
+                options: ["Erpina", "Jatorria (0,0)", "Maldaren balioa", "Edozein puntu ausaz"]
+            },
+            {
+                concept: 'PARABOLA_TAULA',
+                q: "Parabolaren taulan erpina (1, -4) bada, zein bi x-balio gomendatzen dira simetria ikusteko?",
+                a: "x = 0 eta x = 2",
+                options: ["x = 0 eta x = 2", "x = 5 eta x = 10", "x = -5 eta x = -10", "Ez du axola"]
+            }
+        ];
+
+        const GRAPHICAL_QUESTIONS = [
+            {
+                concept: 'EKUAZIOAK',
+                q: "Irudiko grafikoari erreparatuz, zein motatako funtzio baten adierazpena da?",
+                graph: { type: 'parab', params: [0.5, 0, -2] },
+                a: "Parabola bat (Funtzio koadratikoa)",
+                options: ["Parabola bat (Funtzio koadratikoa)", "Zuzen bat (Funtzio lineala)", "Funtzio konstantea", "Hiperbola bat"]
+            },
+            {
+                concept: 'KOEFIZIENTEAK',
+                q: "Irudiko zuzenaren malda (m) positiboa ala negatiboa da?",
+                graph: { type: 'rect', params: [-1, 2] },
+                a: "Negatiboa da (funtzioa beherakorra delako)",
+                options: ["Negatiboa da (funtzioa beherakorra delako)", "Positiboa da (funtzioa gorakorra delako)", "Zero da", "Ezin da jakin"]
+            },
+            {
+                concept: 'KOEFIZIENTEAK',
+                q: "Grafikoki, zer adierazten du 'n' koefizienteak irudiko zuzenean?",
+                graph: { type: 'rect', params: [1, -1] },
+                a: "Zuzenak Y ardatza ebakitzen duen puntua",
+                options: ["Zuzenak Y ardatza ebakitzen duen puntua", "Zuzenak X ardatza ebakitzen duen puntua", "Zuzenaren malda", "Erpinaren altuera"]
+            },
+            {
+                concept: 'ERPINA',
+                q: "Irudiko parabolari begiratuta, non kokatzen da bere erpina (erpina)?",
+                graph: { type: 'parab', params: [1, -4, 3] },
+                a: "(2, -1) puntuan",
+                options: ["(2, -1) puntuan", "(0, 3) puntuan", "Ez du erpinik", "(4, 3) puntuan"]
+            }
+        ];
+
+        // --- GAME STATE ---
+        let currentMode = 1; 
+        let timer = null;
+        let timeLeft = 0;
+        let currentQuestion = null;
+        let totalErrorsGlobal = 0;
+        let questionCounter = 0; // Ezkutuko kontagailua (Hidden counter)
+
+        let stats = {
+            EKUAZIOAK: { errors: 0 },
+            KOEFIZIENTEAK: { errors: 0 },
+            ZUZEN_TAULA: { errors: 0 },
+            ERPINA: { errors: 0 },
+            PARABOLA_TAULA: { errors: 0 }
+        };
+
+        window.onload = function() {
+            renderBars('analytics-bars');
+        };
+
+        function renderBars(containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            for (const [key, label] of Object.entries(CONCEPTS)) {
+                let errorPercent = 0;
+                if (totalErrorsGlobal > 0) {
+                    errorPercent = (stats[key].errors / totalErrorsGlobal) * 100;
+                }
+
+                // %15 azpitik badago, barra hutsik geratuko da
+                const barWidth = errorPercent < 15 ? 0 : errorPercent;
+
+                const block = document.createElement('div');
+                block.className = 'concept-block';
+                block.innerHTML = `
+                    <span class="concept-label">${label}</span>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: ${barWidth}%"></div>
+                    </div>
+                `;
+                container.appendChild(block);
+            }
+        }
+
+        // --- HIDDEN SEQUENTIAL PATTERN (Every 5 questions) ---
+        function getNextSequencedQuestion() {
+            questionCounter++; 
+            let questionPool = THEORETICAL_QUESTIONS;
+
+            // Bost galdetik behin (%20ko ratio finkoa), grafiko bidezkoa behartu
+            if (questionCounter % 5 === 0) {
+                questionPool = GRAPHICAL_QUESTIONS;
+            }
+
+            const randomIndex = Math.floor(Math.random() * questionPool.length);
+            return questionPool[randomIndex];
+        }
+
+        // --- GAME CONTROLLER ---
+        function startGame(mode) {
+            currentMode = mode;
+            totalErrorsGlobal = 0;
+            questionCounter = 0; 
+            for (let key in stats) { stats[key].errors = 0; }
+            renderBars('analytics-bars');
+
+            document.getElementById('screen-start').classList.remove('active');
+            
+            if (mode === 1) {
+                document.getElementById('timer-display').style.display = 'none';
+                document.getElementById('screen-flashcard').className = 'screen active';
+                nextQuestionFlashcard();
+            } else if (mode === 2) {
+                timeLeft = 4 * 60; 
+                setupTimer();
+                document.getElementById('screen-flashcard').className = 'screen active';
+                nextQuestionFlashcard();
+            } else if (mode === 3) {
+                timeLeft = 9 * 60; 
+                setupTimer();
+                document.getElementById('screen-choice').className = 'screen active';
+                nextQuestionChoice();
+            }
+        }
+
+        function setupTimer() {
+            const timerDisplay = document.getElementById('timer-display');
+            timerDisplay.style.display = 'block';
+            updateTimerDisplay();
+
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer-display').innerText = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // --- FLASHCARD LOGIC (MODES 1 & 2) ---
+        function nextQuestionFlashcard() {
+            document.getElementById('my-card').classList.remove('flipped');
+            currentQuestion = getNextSequencedQuestion();
+            
+            setTimeout(() => {
+                document.getElementById('fc-question').innerText = currentQuestion.q;
+                document.getElementById('fc-answer').innerText = currentQuestion.a;
+                
+                const frontGraph = document.getElementById('fc-graph-front');
+                const backGraph = document.getElementById('fc-graph-back');
+                
+                if (currentQuestion.graph) {
+                    const svgContent = generateGraphSVG(currentQuestion.graph.type, currentQuestion.graph.params);
+                    frontGraph.innerHTML = svgContent;
+                    backGraph.innerHTML = svgContent;
+                } else {
+                    frontGraph.innerHTML = '';
+                    backGraph.innerHTML = '';
+                }
+            }, 200);
+        }
+
+        function flipCard() {
+            document.getElementById('my-card').classList.add('flipped');
+        }
+
+        function handleFlashcardResult(knewIt) {
+            if (!knewIt) {
+                stats[currentQuestion.concept].errors++;
+                totalErrorsGlobal++;
+            }
+            renderBars('analytics-bars');
+            nextQuestionFlashcard();
+        }
+
+        // --- MULTIPLE CHOICE LOGIC (MODE 3) ---
+        function nextQuestionChoice() {
+            currentQuestion = getNextSequencedQuestion();
+            document.getElementById('choice-question').innerText = currentQuestion.q;
+            
+            const graphContainer = document.getElementById('choice-graph');
+            if (currentQuestion.graph) {
+                graphContainer.innerHTML = generateGraphSVG(currentQuestion.graph.type, currentQuestion.graph.params);
+            } else {
+                graphContainer.innerHTML = '';
+            }
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            let options = [...currentQuestion.options];
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkChoiceAnswer(btn, opt);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkChoiceAnswer(selectedButton, selectedText) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.style.pointerEvents = 'none');
+
+            const isCorrect = (selectedText === currentQuestion.a);
+
+            if (isCorrect) {
+                selectedButton.classList.add('correct');
+                setTimeout(() => { nextQuestionChoice(); }, 1000);
+            } else {
+                selectedButton.classList.add('incorrect');
+                stats[currentQuestion.concept].errors++;
+                totalErrorsGlobal++;
+                renderBars('analytics-bars');
+
+                buttons.forEach(b => {
+                    if (b.innerText === currentQuestion.a) { b.classList.add('correct'); }
+                });
+
+                setTimeout(() => { nextQuestionChoice(); }, 1000);
+            }
+        }
+
+        // --- END GAME & RESET ---
+        function endGame() {
+            clearInterval(timer);
+            document.getElementById('timer-display').style.display = 'none';
+            document.getElementById('screen-flashcard').classList.remove('active');
+            document.getElementById('screen-choice').classList.remove('active');
+            
+            const resultsScreen = document.getElementById('screen-results');
+            resultsScreen.classList.add('active');
+
+            document.getElementById('results-text').innerHTML = `
+                Jokoa bukatu da! <br>
+                <strong>Guztira pilatutako akatsak: ${totalErrorsGlobal}</strong>
+            `;
+            
+            renderBars('results-bars-anchor');
+        }
+
+        function resetGame() {
+            document.getElementById('screen-results').classList.remove('active');
+            document.getElementById('screen-start').classList.add('active');
+            totalErrorsGlobal = 0;
+            questionCounter = 0;
+            renderBars('analytics-bars');
+        }
+    </script>
+</body>
+</html>
